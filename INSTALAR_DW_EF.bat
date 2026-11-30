@@ -8,7 +8,9 @@ choice /c SN /m "Crear DW nuevo desde OLTP sintetico original, antes de preparar
 if errorlevel 2 exit /b 1
 sqlcmd -S "%SERVIDOR%" -E -C -b -d RadioCelendinAutoRadio_EF_LAB -Q "IF (SELECT COUNT(*) FROM dbo.SpotProgramado) <> 960 OR (SELECT COUNT(*) FROM dbo.SpotProgramado WHERE estado='EMITIDA') <> 768 OR (SELECT COUNT(*) FROM dbo.SpotProgramado WHERE estado='OMITIDA') <> 192 OR (SELECT COUNT(*) FROM dbo.Audio) <> 180 THROW 51000, 'Origen no corresponde a la base sintetica inicial', 1;"
 if errorlevel 1 goto fallo
-sqlcmd -S "%SERVIDOR%" -E -C -b -d master -Q "IF DB_ID(N'RadioCelendinAutoRadio_EF_DW') IS NOT NULL THROW 51000, 'DW existente: no se modifica', 1; CREATE DATABASE RadioCelendinAutoRadio_EF_DW;"
+sqlcmd -S "%SERVIDOR%" -E -C -b -d master -Q "IF DB_ID(N'RadioCelendinAutoRadio_EF_DW') IS NOT NULL THROW 51000, 'DW existente: no se modifica', 1;"
+if errorlevel 1 goto fallo
+sqlcmd -S "%SERVIDOR%" -E -C -b -d master -Q "CREATE DATABASE RadioCelendinAutoRadio_EF_DW;"
 if errorlevel 1 goto fallo
 for %%F in (04_reconstruir_tablas_dw.sql DW_Procedimientos_Vistas.sql 06_gobernanza_dw.sql) do (
  sqlcmd -S "%SERVIDOR%" -E -C -b -f 65001 -d RadioCelendinAutoRadio_EF_DW -i "03_bi\%%F"

@@ -1,37 +1,40 @@
-# Radio Celendín AutoRadio
+# Radio Celendín AutoRadio 2.1 — EF
 
-Proyecto académico — Base de Datos Avanzadas y Big Data (CIIN1021P), UPN 2026-2.
+Proyecto académico de Base de Datos Avanzadas y Big Data (CIIN1021P), UPN 2026-2. Rama de entrega: `ef-final`.
 
-## Descripción
-Sistema académico de automatización de programación radial con SQL Server, ingesta de catálogo y agenda, auditoría de cambios y prototipo de interfaz Windows Forms en C#. **Los datos de clientes, campañas y programación son simulados**. El proyecto no representa una integración en producción con la emisora.
+Prototipo de automatización radial con SQL Server, C# Windows Forms, Power BI, MongoDB y Apache Spark. Los datos de clientes, campañas y programación son sintéticos; no representan operaciones comerciales reales ni una instalación en producción.
 
-## Contenido
+## Estructura
 
-- `SQL/`: cinco scripts secuenciales para SQL Server.
-- `Datos_SIMULADOS/`: CSV y JSON ficticios utilizados en las pruebas.
-- `Herramientas/`, `EJECUTAR_EN_WINDOWS.bat`: utilidades de ejecución local.
-- `Aplicacion_Windows/`: código fuente y utilidades para compilar el prototipo Windows Forms; no es un ejecutable compilado y probado en todos los equipos.
-- `Documentacion/`: informe APA 7, presentación, guion y revisión de pendientes.
+| Ruta | Contenido |
+|---|---|
+| `00_datos/` | Catálogo, agenda, clientes y generador Python |
+| `01_automatizacion/`, `SQL/` | Automatización, objetos SQL y pruebas |
+| `02_seguridad/` | Roles, respaldo, restauración e índices |
+| `03_bi/` | ETL, registros, dashboard PBIX y exportación de objetos del DW definitivo |
+| `04_bigdata/` | CRUD MongoDB, notebook Spark y benchmark SQL |
+| `05_docs/` | Control de aceptación EF e histórico |
+| `Aplicacion_Windows/` | Código fuente AutoRadio 2.1 y audios de prueba |
+| `Documentacion/` | Entregables históricos EP, no informe definitivo EF |
 
-## Requisitos
+## Resultados de laboratorio
 
-- Windows, SQL Server y SQL Server Management Studio (SSMS).
-- .NET 8 SDK para compilar el proyecto C# (consultar `Aplicacion_Windows/LEEME_PRIMERO.md`).
-- Una base de datos **de pruebas**; nunca ejecutar scripts de carga sobre una base con datos valiosos.
+- Catálogo: 186 registros, 180 aceptados y 6 rechazados.
+- Agenda: 967 registros, 960 aceptados y 7 rechazados.
+- DW: 960 emisiones programadas, 768 emitidas, 192 omitidas, 80 % de cumplimiento y 36.98 s de atraso promedio.
+- Dashboard: nueve indicadores, filtros y análisis temporal.
+- AutoRadio 2.1: reproducción automática y programación publicitaria probadas en Windows.
+- Spark: DataFrame, Spark SQL y RDD; benchmark exploratorio con SQL Server.
 
-## Cómo ejecutar SQL
+## Ejecución y requisitos
 
-1. En SSMS, conéctate a la instancia SQL Server que utilizarás (ejemplo: `(localdb)\MSSQLLocalDB`).
-2. Ejecuta los archivos de `SQL/` en orden: `01_CREAR_BASE.sql`, `02_CREAR_OBJETOS.sql`, `03_CARGAR_DATOS.sql`, `04_PRUEBAS_SQLSERVER.sql` y `05_CONSULTAS_CAPTURAS.sql`.
-3. Verifica la pestaña **Mensajes** y las tablas de resultados. No presupongas aprobadas las pruebas.
-4. Para una instalación ya cargada, evita repetir la carga de datos sin revisar la guía.
+Windows, SQL Server, SSMS, .NET 8 SDK, Power BI Desktop, MongoDB/mongosh, Python 3.11 y Java 17 para Spark 3.5.3. Instalar dependencias Python en un entorno virtual. Los nombres de bases del laboratorio son `RadioCelendinAutoRadio_EF_LAB` y `RadioCelendinAutoRadio_EF_DW`.
 
-Conteos de referencia para los datos simulados: 186 audios de origen, 180 aceptados, 967 filas de agenda, 960 spots aceptados, 13 rechazos y 480 bloques.
+1. Revisar `SQL/01_CREAR_BASE.sql` a `SQL/05_CONSULTAS_CAPTURAS.sql` y ajustar la instancia/base de pruebas antes de ejecutar. No repetir cargas sobre bases existentes sin revisar sus efectos.
+2. Para la aplicación, revisar `SQL/05_extension_aplicacion.sql`, copiar los WAV de ejemplo a `C:\AutoRadio\audios` y revisar `SQL/06_preparar_demo_audio_local.sql`. Compilar `Aplicacion_Windows/AutoRadio.App/AutoRadio.App.csproj` con `dotnet build -c Release` desde su carpeta.
+3. Para BI, abrir `03_bi/RadioCelendin_AutoRadio_EF_Dashboard.pbix`. El DW definitivo ya fue implementado en laboratorio; sus exportaciones de estructura, restricciones, índices y módulos están en `03_bi/`. Aún falta un instalador integral reproducible del DW desde cero.
+4. Para Big Data, abrir el notebook desde `04_bigdata/` y revisar `02_benchmark_sqlserver.py`. El CRUD publicado es un ejemplo separado de la base MongoDB utilizada en laboratorio.
 
-## Estado de validación
+## Limitaciones y privacidad
 
-Los conteos de ingesta fueron verificados mediante capturas de SSMS. No se certifican aquí resultados definitivos de las ocho pruebas ni la funcionalidad de reproducción del prototipo en Windows. Consulta `Documentacion/Estado_Verificacion.txt` y el informe para las limitaciones.
-
-## Privacidad y uso académico
-
-Los datos operativos aportados son ficticios. Los documentos académicos contienen nombres de participantes y pueden incluir identificadores universitarios; mantenlos en un repositorio **privado** y revisa ese contenido antes de compartir el repositorio públicamente. No publiques contraseñas, tokens ni cadenas de conexión con credenciales.
+Consultar [control EF](05_docs/CONTROL_EF_FINAL.md). Los scripts de `03_bi/version_preliminar/` y los complementos históricos no deben confundirse con la implementación definitiva. La comparación de rendimiento es exploratoria, no una conclusión universal. La confianza del certificado SQL es una configuración local de laboratorio. No publicar credenciales, datos reales de clientes, identificadores universitarios ni música comercial. Revisar documentos históricos antes de compartir el repositorio. El informe académico EF definitivo se incorpora por separado.

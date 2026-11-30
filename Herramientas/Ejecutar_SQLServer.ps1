@@ -63,13 +63,13 @@ SELECT
 
 try {
     $builder = New-Object System.Data.SqlClient.SqlConnectionStringBuilder
-    $builder.DataSource = $Servidor
-    $builder.InitialCatalog = 'master'
-    $builder.IntegratedSecurity = $true
-    $builder.TrustServerCertificate = $true  # SOLO ENTORNO DE LABORATORIO
-    $builder.ConnectTimeout = 15
+    $builder['Data Source'] = $Servidor
+    $builder['Initial Catalog'] = 'master'
+    $builder['Integrated Security'] = $true
+    $builder['TrustServerCertificate'] = $true  # SOLO ENTORNO DE LABORATORIO
+    $builder['Connect Timeout'] = 15
     $script:Conexion = New-Object System.Data.SqlClient.SqlConnection
-    $script:Conexion.ConnectionString = $builder.ConnectionString
+    $script:Conexion.ConnectionString = $builder.ToString()
     $script:Conexion.Open()
     Escribir-Log "Conectado correctamente a: $Servidor / Windows Authentication"
     if ($SoloPruebas) { throw 'Las pruebas historicas modifican datos sinteticos. Use VERIFICAR_EF.bat para diagnosticar una base existente.' }

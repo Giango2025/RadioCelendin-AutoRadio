@@ -31,6 +31,16 @@ public sealed class MainForm : Form
     private readonly DateTimePicker _scheduleFilter=Ui.Date();
     private readonly DateTimePicker _radioDay=Ui.Date();
     private readonly Label _mode=new(){AutoSize=true,Text="MANUAL",Font=new Font("Segoe UI",10,FontStyle.Bold)};
+    private readonly TrackBar _progress=new(){Dock=DockStyle.Fill,Maximum=1000,TickStyle=TickStyle.None,AutoSize=false};
+    private bool _seeking;
+    private string? _lastSongCode;
+    private readonly Label _times=new(){Dock=DockStyle.Fill,ForeColor=Color.White,TextAlign=ContentAlignment.MiddleLeft};
+    private readonly Label _info=new(){Dock=DockStyle.Fill,ForeColor=Color.White,TextAlign=ContentAlignment.MiddleLeft};
+    private readonly TrackBar _liveVolume=new(){Minimum=0,Maximum=100,Width=145,TickStyle=TickStyle.None};
+    private readonly Label _volText=new(){AutoSize=true,ForeColor=Color.White};
+    private readonly System.Windows.Forms.Timer _display=new(){Interval=250};
+    private bool _syncVolume;
+    private string _musicTitle="—";
     private bool _connected,_auto,_busy,_tickRunning,_songFinished;
     private readonly System.Collections.Generic.Dictionary<int,DateTime> _failedBlocks=new();
     private CancellationTokenSource? _adCancellation;
@@ -44,20 +54,76 @@ public sealed class MainForm : Form
         _artistMinutes=Ui.Number(_config.ArtistRepeatMinutes,0,129600);
         _fadeMs=Ui.Number(_config.FadeMilliseconds,0,10000);
         _volume.Value=Math.Clamp(_config.Volume,0,100);
-        Text="RADIO CELENDÍN — AutoRadio 1.0 | Programación y automatización";
+        Text="RADIO CELENDÍN — AutoRadio 2.1 | Programación y automatización";
         MinimumSize=new Size(1100,710);Size=new Size(1350,840);StartPosition=FormStartPosition.CenterScreen;
         Font=new Font("Segoe UI",9);
+        foreach(var grid in new[]{_playerSongs,_playerBlocks,_audioGrid,_clientGrid,_campaignGrid,_scheduleGrid,_spotGrid,_listGrid,_listSongs,_historyMusic,_historyAds,_incidents}){grid.EnableHeadersVisualStyles=false;grid.ColumnHeadersDefaultCellStyle.BackColor=Color.FromArgb(37,53,72);grid.ColumnHeadersDefaultCellStyle.ForeColor=Color.White;grid.AlternatingRowsDefaultCellStyle.BackColor=Color.FromArgb(237,243,249);grid.DefaultCellStyle.SelectionBackColor=Color.FromArgb(42,105,160);grid.RowTemplate.Height=27;}
         var status=new StatusStrip();status.Items.Add(_statusText);
-        var top=new Panel { Dock=DockStyle.Top,Height=78,BackColor=Color.FromArgb(238,241,245) };
-        var heading=new Label { Text="AutoRadio · Radio Celendín",Dock=DockStyle.Top,Height=30,
-            Padding=new Padding(12,3,0,0),Font=new Font("Segoe UI",14,FontStyle.Bold) };
-        top.Controls.Add(_nowPlaying);top.Controls.Add(heading);
+        var top=BuildTransport();
         Controls.Add(_tabs);Controls.Add(top);Controls.Add(status);
+        _progress.MouseDown+=(_,_)=>_seeking=true;
+        _progress.MouseUp+=(_,_)=>{SeekMusic();_seeking=false;};
+        _progress.KeyUp+=(_,_)=>SeekMusic();
+        _display.Tick+=(_,_)=>UpdateTransport();_display.Start();
+        _volume.ValueChanged+=(_,_)=>ApplyVolume(_volume.Value);
+        _liveVolume.ValueChanged+=(_,_)=>ApplyVolume(_liveVolume.Value);
         BuildEmission();BuildLibrary();BuildSchedule();BuildCampaigns();BuildPlaylists();BuildHistory();BuildSettings();
         _clock.Tick+=async (_,_)=>await TickAsync();_clock.Start();
-        FormClosing+=(_,_)=>{_clock.Stop();_adCancellation?.Cancel();_audio?.Dispose();};
+        FormClosing+=(_,_)=>{_clock.Stop();_display.Stop();_adCancellation?.Cancel();_audio?.Dispose();};
         Shown+=(_,_)=>ConnectIfPossible();
     }
+    private Panel BuildTransport()
+    {
+        var top=new Panel{Dock=DockStyle.Top,Height=190,BackColor=Color.FromArgb(23,34,49),Padding=new Padding(12)};
+        var layout=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=1,RowCount=5};
+        foreach(int h in new[]{28,36,30,28,48})layout.RowStyles.Add(new RowStyle(SizeType.Absolute,h));
+        layout.Controls.Add(new Label{Text="AUTORADIO 2.1  |  RADIO CELENDÍN",ForeColor=Color.LightSkyBlue,Dock=DockStyle.Fill,Font=new Font("Segoe UI",12,FontStyle.Bold)},0,0);
+        _nowPlaying.Dock=DockStyle.Fill;_nowPlaying.ForeColor=Color.White;_nowPlaying.Padding=new Padding(0);
+        layout.Controls.Add(_nowPlaying,0,1);layout.Controls.Add(_progress,0,2);layout.Controls.Add(_times,0,3);
+        var bar=new FlowLayoutPanel{Dock=DockStyle.Fill,WrapContents=false,AutoScroll=true};
+        Button ControlButton(string text,Action action,int width,Color color){var b=Ui.Button(text,action,width);b.FlatStyle=FlatStyle.Flat;b.BackColor=color;b.ForeColor=Color.White;return b;}
+        bar.Controls.Add(ControlButton("▶ PLAY AUTO",()=>_ = StartAutoAsync(),130,Color.SeaGreen));
+        bar.Controls.Add(ControlButton("Pausa / seguir",()=>{if(!_busy)Safe(()=>_audio?.TogglePause());},125,Color.SlateGray));
+        bar.Controls.Add(ControlButton("Siguiente",NextSong,100,Color.SlateGray));
+        bar.Controls.Add(ControlButton("STOP",StopAuto,80,Color.Firebrick));
+        _liveVolume.Value=_volume.Value;_volText.Text=$"Volumen {_volume.Value}%";bar.Controls.Add(_volText);bar.Controls.Add(_liveVolume);
+        bar.Controls.Add(_info);_info.AutoSize=true;_info.Dock=DockStyle.None;
+        layout.Controls.Add(bar,0,4);top.Controls.Add(layout);return top;
+    }
+    private void ApplyVolume(int value)
+    {
+        if(_syncVolume)return;_syncVolume=true;
+        try{_config.Volume=value;_volume.Value=value;_liveVolume.Value=value;_volText.Text=$"Volumen {value}%";if(_audio is not null)_audio.Volume=value;}
+        finally{_syncVolume=false;}
+    }
+    private static string TimeLabel(long ms)=>TimeSpan.FromMilliseconds(Math.Max(0,ms)).ToString(@"hh\:mm\:ss");
+    private void SeekMusic()
+    {
+        if(_busy || _audio is null)return;
+        Safe(()=>_audio.SeekMusic(_progress.Value/1000.0),"Avanzar pista");
+    }
+    private void UpdateTransport()
+    {
+        long length=_audio is null?0:(_busy?_audio.AdLengthMs:_audio.MusicLengthMs);
+        long pos=_audio is null?0:(_busy?_audio.AdPositionMs:_audio.MusicPositionMs);
+        _progress.Enabled=!_busy && _audio?.CanSeekMusic==true;
+        if(length<=0 || (!_busy && _audio?.CurrentSongCode is null)){if(!_seeking)_progress.Value=0;_times.Text="Tiempo: —  |  Restante: —  |  Total: —";}
+        else{pos=Math.Clamp(pos,0,length);if(!_seeking)_progress.Value=(int)(1000.0*pos/length);_times.Text=$"{100.0*pos/length:0}%   |   Transcurrido {TimeLabel(pos)}   |   Restante {TimeLabel(length-pos)}   |   Total {TimeLabel(length)}";}
+        var active=(_listGrid.DataSource as DataTable)?.Rows.Cast<DataRow>().FirstOrDefault(r=>Convert.ToInt32(r["lista_id"])==_config.ActivePlaylistId);
+        var next=(_playerBlocks.DataSource as DataTable)?.Rows.Cast<DataRow>().FirstOrDefault(r=>Convert.ToInt32(r["pendientes"])>0);
+        _info.Text=(_connected?"SQL conectado":"SQL desconectado")+" | "+(_busy?"PUBLICIDAD":_audio?.MusicPaused==true?"PAUSA":_auto?"AUTO":"MANUAL")+" | Lista: "+(active?["nombre"]?.ToString()??"Biblioteca")+" | Próx.: "+(next is null?"—":Convert.ToDateTime(next["fecha_hora"]).ToString("dd/MM HH:mm")+" ("+next["pendientes"]+")");
+    }
+    private void SetAuto(bool value){_auto=value;_autoButton.Text=value?"Automático: ACTIVO":"Automático: APAGADO";_mode.Text=value?"AUTO":"MANUAL";}
+    private async Task StartAutoAsync(){if(!_connected){Report("Conecta SQL Server primero.");return;}SetAuto(true);if(!_busy && _audio?.MusicPaused==true)_audio.TogglePause();await TickAsync();}
+    private void StopAuto(){SetAuto(false);_adCancellation?.Cancel();_audio?.StopMusic();_songFinished=false;_musicTitle="—";_nowPlaying.Text="EN EMISIÓN: detenido";Report("Reproducción detenida.");}
+    private void NextSong(){if(_busy){Report("Espera a que termine la publicidad.");return;}if(!_connected)return;Safe(()=>{SetAuto(true);StartNextSong();},"Siguiente");}
+    private void StartNextSong()
+    {
+        var song=_db.NextEligibleMusic(_config.ActivePlaylistId,_config.SongRepeatMinutes,_config.ArtistRepeatMinutes,_lastSongCode);
+        if(song is not null)PlayTrack(song,true);
+        else Report("No hay otra canción apta. Revisa la lista y las restricciones.");
+    }
+
     private TabPage Tab(string caption,Control control)
     {
         var tab=new TabPage(caption);tab.Controls.Add(control);_tabs.TabPages.Add(tab);return tab;
@@ -85,10 +151,17 @@ public sealed class MainForm : Form
 
     private void BuildEmission()
     {
-        var split=new SplitContainer { Dock=DockStyle.Fill,SplitterDistance=625,Panel1MinSize=350,Panel2MinSize=300 };
+        var split = new SplitContainer
+{
+    Size = new Size(1100, 600),
+    Dock = DockStyle.Fill,
+    Panel1MinSize = 350,
+    Panel2MinSize = 300,
+    SplitterDistance = 625
+};
         var songLabel=new Label { Text="BIBLIOTECA MUSICAL — selecciona una canción",Dock=DockStyle.Top,Height=26,Font=new Font("Segoe UI",9,FontStyle.Bold) };
         var songBar=Ui.Bar(Ui.Button("▶ Música",()=>PlaySelected(),128),Ui.Button("⏯ Pausar / seguir",()=>Safe(()=>_audio?.TogglePause()),143),
-            Ui.Button("⏭ Siguiente",()=>Safe(()=>{_audio?.StopMusic();_songFinished=true;}),128));
+            Ui.Button("⏭ Siguiente",NextSong,128));
         split.Panel1.Controls.Add(Ui.Page(_playerSongs,songLabel,songBar));
         var blockLabel=new Label { Text="BLOQUES PUBLICITARIOS — apertura + anuncios",Dock=DockStyle.Top,Height=26,Font=new Font("Segoe UI",9,FontStyle.Bold) };
         var buttonBar=Ui.Bar(_autoButton,Ui.Button("Emitir bloque",()=>_ = EmitSelectedBlockAsync(),145),
@@ -109,8 +182,15 @@ public sealed class MainForm : Form
     }
     private void BuildSchedule()
     {
-        var split=new SplitContainer { Dock=DockStyle.Fill,Orientation=Orientation.Horizontal,SplitterDistance=310,
-            Panel1MinSize=200,Panel2MinSize=160 };
+        var split = new SplitContainer
+{
+    Size = new Size(1100, 600),
+    Dock = DockStyle.Fill,
+    Orientation = Orientation.Horizontal,
+    Panel1MinSize = 200,
+    Panel2MinSize = 160,
+    SplitterDistance = 310
+};
         var filterbar=Ui.Bar(new Label {Text="Fecha",Width=42,TextAlign=ContentAlignment.MiddleCenter},_scheduleFilter,
             Ui.Button("Ver día",LoadSchedule,94),Ui.Button("Ver próximos 30 días",()=>LoadSchedule(30),180),
             Ui.Button("+ Crear bloque",NewBlock,137));
@@ -370,33 +450,32 @@ public sealed class MainForm : Form
     {
         if(_audio is not null)return;
         _audio=new AudioEngine{Volume=_config.Volume};
-        _audio.SongFinished+=()=>{if(IsHandleCreated && !IsDisposed)BeginInvoke(new Action(()=>_songFinished=true));};
+        _audio.SongFinished+=()=>{if(IsHandleCreated && !IsDisposed)BeginInvoke(new Action(()=>{if(_audio?.MusicPlaying!=true)_songFinished=true;}));};
     }
     private void PlaySelected()
     {
         var code=Ui.SelectedString(_playerSongs,"codigo");if(code is null)return;
-        Safe(()=>{var a=_db.Track(code);if(a is null)return;PlayTrack(a,false);},"Reproducción manual");
+        Safe(()=>{var a=_db.Track(code);if(a is null || _busy)return;SetAuto(false);PlayTrack(a,false);},"Reproducción manual");
     }
     private bool PlayTrack(AudioTrack track,bool automatic)
     {
         try
         {
             EnsureEngine();_songFinished=false;_audio!.Volume=_config.Volume;
-            _audio.PlayMusic(track);_db.LogMusic(track,automatic);
-            _nowPlaying.Text="EN EMISIÓN: "+track.Title+" · "+track.Artist;
+            _audio.PlayMusic(track);_lastSongCode=track.Code;_db.LogMusic(track,automatic);
+            _musicTitle=track.Title+" · "+track.Artist;_nowPlaying.Text="EN EMISIÓN: "+_musicTitle;
             Report((automatic?"Automático: ":"Manual: ")+track.Title);return true;
         }
         catch(Exception ex)
         {
             _db.LogError(track.Code,ex.Message);Report("No se pudo reproducir '"+track.Title+"': "+ex.Message);
-            MessageBox.Show(this,ex.Message,"Archivo no legible",MessageBoxButtons.OK,MessageBoxIcon.Warning);
+            if(!automatic)MessageBox.Show(this,ex.Message,"Archivo no legible",MessageBoxButtons.OK,MessageBoxIcon.Warning);
             return false;
         }
     }
     private void ToggleAuto()
     {
-        _auto=!_auto;_autoButton.Text=_auto?"Automático: ACTIVO":"Automático: APAGADO";
-        _mode.Text=_auto?"AUTO":"MANUAL";Report(_auto?"Modo automático activado.":"Modo manual activado.");
+        if(_auto)StopAuto();else _ = StartAutoAsync();
     }
     private async Task TickAsync()
     {
@@ -407,12 +486,10 @@ public sealed class MainForm : Form
             var due=_db.DueBlock();
             if(due is not null && (!_failedBlocks.TryGetValue(due.Id,out var last) || DateTime.Now-last>TimeSpan.FromMinutes(1)))
             {await EmitBlockAsync(due);return;}
-            if(_audio is null || (!_audio.MusicPlaying && !_audio.MusicPaused) || _songFinished)
+            if(_audio is null || (!_audio.MusicPlaying && !_audio.MusicPaused && !_audio.MusicStarting) || _songFinished)
             {
                 _songFinished=false;
-                var song=_db.NextEligibleMusic(_config.ActivePlaylistId,_config.SongRepeatMinutes,_config.ArtistRepeatMinutes);
-                if(song is not null)PlayTrack(song,true);
-                else Report("No existen canciones aptas según las restricciones de repetición. Ajusta los intervalos o la lista.");
+                StartNextSong();
             }
         }
         catch(Exception ex){Report("Error de automatización: "+ex.Message);}
@@ -468,9 +545,9 @@ public sealed class MainForm : Form
         }
         finally
         {
-            try {if(musicWasPaused && _audio is not null)await _audio.ResumeAfterAdvertisingAsync(_config.FadeMilliseconds);}
+            try {if(musicWasPaused && _audio is not null && _musicTitle!="—")await _audio.ResumeAfterAdvertisingAsync(_config.FadeMilliseconds);}
             catch(Exception ex){warnings.Add("Al reanudar música: "+ex.Message);}
-            _adCancellation?.Dispose();_adCancellation=null;_busy=false;
+            _adCancellation?.Dispose();_adCancellation=null;_busy=false;_nowPlaying.Text="EN EMISIÓN: "+_musicTitle;
             Safe(()=>{LoadRadio();LoadSchedule();},"Actualizar después de publicidad");
             if(warnings.Count>0)MessageBox.Show(this,string.Join("\n\n",warnings.Take(5)),
                 "Incidencias en emisión",MessageBoxButtons.OK,MessageBoxIcon.Warning);

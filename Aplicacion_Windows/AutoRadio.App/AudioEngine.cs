@@ -15,7 +15,17 @@ public sealed class AudioEngine : IDisposable
     private Media? _musicMedia;
     public string? CurrentSongCode { get; private set; }
     public event Action? SongFinished;
-    public int Volume { get; set; } = 85;
+    private int _volume=85;
+    public int Volume { get=>_volume; set { _volume=Math.Clamp(value,0,100);_music.Volume=_volume;_ad.Volume=_volume; } }
+    public long AdPositionMs=>_ad.Time;
+    public long AdLengthMs=>_ad.Length;
+    private DateTime _startedAt;
+    public bool MusicStarting => CurrentSongCode is not null && (DateTime.UtcNow-_startedAt).TotalSeconds<3 && _music.State!=VLCState.Ended && _music.State!=VLCState.Error;
+    public bool CanSeekMusic => CurrentSongCode is not null && _music.IsSeekable && _music.Length>0;
+    public void SeekMusic(double fraction)
+    {
+        if(CanSeekMusic)_music.Time=(long)(_music.Length*Math.Clamp(fraction,0.0,0.999));
+    }
     public bool MusicPlaying => _music.IsPlaying;
     public bool MusicPaused => _music.State == VLCState.Paused;
     public long MusicPositionMs => _music.Time;
@@ -34,12 +44,14 @@ public sealed class AudioEngine : IDisposable
     {
         EnsureAudio(item.Path);
         _music.Stop();
+        _music.Media=null;
         _musicMedia?.Dispose();
         _musicMedia = new Media(_vlc, new Uri(Path.GetFullPath(item.Path)));
         _music.Media = _musicMedia;
         _music.Volume = Volume;
         if (!_music.Play()) throw new IOException("El reproductor no pudo iniciar la canción: " + item.Path);
         CurrentSongCode = item.Code;
+        _startedAt=DateTime.UtcNow;
     }
     public void TogglePause()
     {

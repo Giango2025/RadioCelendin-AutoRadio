@@ -1,0 +1,21 @@
+2026-11-30 01:12:19,196 | INFO | INICIO ETL: datasets sinteticos
+2026-11-30 01:12:19,210 | INFO | EXTRACCION: audios=186, agenda=967, campanas=12
+2026-11-30 01:12:19,277 | INFO | VALIDACION AUDIO: aceptados=180, rechazados=6
+2026-11-30 01:12:19,278 | INFO | VALIDACION AGENDA: aceptados=960, rechazados=7
+2026-11-30 01:12:19,278 | WARNING | RECHAZO AUDIO: fila=182, motivo=Codigo duplicado
+2026-11-30 01:12:19,278 | WARNING | RECHAZO AUDIO: fila=183, motivo=Titulo vacio
+2026-11-30 01:12:19,278 | WARNING | RECHAZO AUDIO: fila=184, motivo=Duracion invalida
+2026-11-30 01:12:19,278 | WARNING | RECHAZO AUDIO: fila=185, motivo=Formato invalido
+2026-11-30 01:12:19,278 | WARNING | RECHAZO AUDIO: fila=186, motivo=Ruta vacia
+2026-11-30 01:12:19,278 | WARNING | RECHAZO AUDIO: fila=187, motivo=Tipo invalido
+2026-11-30 01:12:19,278 | WARNING | RECHAZO AGENDA: fila=962, motivo=Spot duplicado en el mismo bloque
+2026-11-30 01:12:19,278 | WARNING | RECHAZO AGENDA: fila=963, motivo=Fecha programada invalida
+2026-11-30 01:12:19,278 | WARNING | RECHAZO AGENDA: fila=964, motivo=Campana no existe
+2026-11-30 01:12:19,278 | WARNING | RECHAZO AGENDA: fila=965, motivo=Audio no existe o no es anuncio
+2026-11-30 01:12:19,278 | WARNING | RECHAZO AGENDA: fila=966, motivo=Prioridad invalida
+2026-11-30 01:12:19,278 | WARNING | RECHAZO AGENDA: fila=967, motivo=Estado invalido
+2026-11-30 01:12:19,278 | WARNING | RECHAZO AGENDA: fila=968, motivo=Fecha real inconsistente
+2026-11-30 01:12:19,278 | INFO | TRANSFORMACION: fechas normalizadas, indicadores de emision y retrasos calculados
+2026-11-30 01:12:19,300 | INFO | CARGA CSV: dashboard_datos.csv, filas=960
+2026-11-30 01:12:19,300 | INFO | CARGA RECHAZOS: rechazos_detalle.csv, filas=13
+2026-11-30 01:12:19,300 | INFO | FIN ETL: duracion=0.1052 segundos

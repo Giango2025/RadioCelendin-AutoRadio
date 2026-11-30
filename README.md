@@ -42,6 +42,7 @@ Consultar [control EF](05_docs/CONTROL_EF_FINAL.md). Los scripts de `03_bi/versi
 ## Inicio rápido EF
 
 - [Guía paso a paso EF](GUIA_PASO_A_PASO.md): versiones, localhost, instancia Express, instalación, audio, ETL, BI, MongoDB y Spark.
+- `INICIAR_EF.bat`: menú principal.
 - `VERIFICAR_EF.bat`: diagnóstico de instalación existente, solo lectura SQL.
 - `Herramientas/Ejecutar_SQLServer.ps1`: instalación OLTP nueva con protección de base existente.
 - Los automatizadores modificados requieren validación en Windows. Las reconstrucciones propuestas están disponibles en el menú, pero todavía no cuentan con una prueba integral en los motores de bases de datos.
@@ -51,7 +52,7 @@ Consultar [control EF](05_docs/CONTROL_EF_FINAL.md). Los scripts de `03_bi/versi
 1. Abrir `INICIAR_EF.bat` en Windows, revisar la guía y elegir 2 para OLTP nueva.
 2. Elegir 7 para DW nuevo **antes** de preparar audio o generar bloques adicionales.
 3. Elegir 3 para Python; 8 valida los CSV y 9 carga MongoDB nuevo (localhost).
-4. Seguir la guía para preparar audio, compilar (opción 4) y abrir AutoRadio.
+4. Compilar (opción 4) y preparar audio (opción A) inmediatamente antes de abrir AutoRadio. Opción E ejecuta el ETL en una copia temporal sin sobrescribir evidencia.
 5. Abrir PBIX y notebook. Opciones 1 y 6 verifican bases existentes sin modificar datos.
 
 No ejecutar los instaladores nuevos en la PC de demostración ya configurada. No se han probado en Windows; no se garantiza equivalencia exacta con las bases originales. Revisar [estado de reproducibilidad](05_docs/REPRODUCIBILIDAD_EF.md).

@@ -7,10 +7,8 @@ INTO #Origen FROM dbo.StgAgenda WHERE lote_id=1;
 IF (SELECT COUNT(*) FROM #Origen) <> 967 THROW 51001, 'El lote no tiene 967 filas', 1;
 
 -- Comparacion aislada de conversion y normalizacion; no sustituye la validacion integral del ETL.
-SELECT TOP (0) fila_id, TRY_CONVERT(datetime2(0),fecha_hora) AS fecha,
- TRY_CONVERT(int,prioridad) AS prioridad_num, UPPER(LTRIM(RTRIM(estado))) AS estado_normalizado
-INTO #Cursor FROM #Origen;
-SELECT TOP (0) * INTO #Conjunto FROM #Cursor;
+CREATE TABLE #Cursor(fila_id int NOT NULL, fecha datetime2(0) NULL, prioridad_num int NULL, estado_normalizado nvarchar(30) NULL);
+CREATE TABLE #Conjunto(fila_id int NOT NULL, fecha datetime2(0) NULL, prioridad_num int NULL, estado_normalizado nvarchar(30) NULL);
 CREATE TABLE #Mediciones(repeticion int, metodo varchar(20), microsegundos bigint, filas int);
 DECLARE @r int=0,@turno int,@metodo int,@inicio datetime2(7),@id int,@fecha nvarchar(30),@prioridad nvarchar(20),@estado nvarchar(30),@us bigint;
 WHILE @r<=10

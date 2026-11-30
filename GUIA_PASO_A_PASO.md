@@ -1,88 +1,31 @@
-# GUÍA PASO A PASO — PRUEBA DE EP EN SQL SERVER
+# Guía EF — AutoRadio 2.1
 
-## A. Verifica el motor y la instancia
-1. Abre **SQL Server Management Studio** (SSMS).
-2. Conéctate como lo haces normalmente. Anota **Server name**.
-3. Ejecuta `SELECT @@SERVERNAME AS instancia, @@VERSION AS version;` y toma una captura.
-4. Si ves `SQL Server Management Studio`, pero no hay motor al que conectarte, instala
-   **SQL Server Developer** o **SQL Server Express** por separado (SSMS no lo incluye).
+## 1. Entorno
+Windows x64. Entorno de referencia: SQL Server 17.0 RTM, instancia `localhost`, autenticación Windows; .NET SDK 8.0.424, Python 3.11, Java Temurin 17.0.21+2, PySpark 3.5.3, ODBC Driver 18 y pyodbc 5.5.0. SSMS, Power BI Desktop, MongoDB Compass y mongosh: comprobar versiones instaladas; no se fija una versión no registrada. SQL Server 2019+ es el objetivo declarado del modelo OLTP, no una certificación de toda la solución en versiones anteriores.
 
-## B. Automatización
-Abre `EJECUTAR_EN_WINDOWS.bat`, responde `S` cuando confirme que es tu instancia de
-pruebas y escribe el **Server name**. El lanzador ejecuta la creación, carga y
-las 8 verificaciones; produce CSV/log a partir de la sesión SQL.
+## 2. Descargar y verificar
+Desde CMD: `git clone -b ef-final https://github.com/Giango2025/RadioCelendin-AutoRadio.git` y `cd RadioCelendin-AutoRadio`. Ejecutar `VERIFICAR_EF.bat` si existe una instalación. En SSMS comprobar `SELECT @@SERVERNAME, @@VERSION;`. Instancia predeterminada: localhost; Express puede usar `localhost\SQLEXPRESS`. No confundir SSMS con el motor. Verificar servicio y permisos. El certificado de confianza se permite solo en laboratorio local.
 
-Usa `REPETIR_SOLO_PRUEBAS.bat` cuando ya exista la base cargada. Nunca repitas la
-carga demo en una base de datos que tenga 180 audios; eso cambiaría los rechazos.
+## 3. Instalación OLTP nueva
+Solo en instancia de pruebas sin base `RadioCelendinAutoRadio_EF_LAB`. Desde PowerShell en raíz: `powershell -NoProfile -ExecutionPolicy Bypass -File Herramientas/Ejecutar_SQLServer.ps1 -Servidor localhost`. Cambiar servidor si corresponde. El lanzador cancela si la base existe. Alternativa SSMS: ejecutar SQL/01_CREAR_BASE.sql, 02_CREAR_OBJETOS.sql, 03_CARGAR_DATOS.sql una sola vez, 04_PRUEBAS_SQLSERVER.sql y 05_CONSULTAS_CAPTURAS.sql. Revisar ocho resultados APROBADO del mismo lote, auditoría y rollback. Las pruebas pueden escribir registros de evidencia: no ejecutarlas sobre producción. Los lanzadores antiguos de EP se conservan como referencia.
 
-## C. Ejecución directamente en SSMS
-Si falla el lanzador por políticas de PowerShell:
-1. `File > Open > File` → `SQL/01_CREAR_BASE.sql` → `F5`.
-2. Repite con `02_CREAR_OBJETOS.sql`.
-3. Repite con `03_CARGAR_DATOS.sql` (UNA sola vez sobre una base nueva).
-4. Repite con `04_PRUEBAS_SQLSERVER.sql`.
-5. Por último `05_CONSULTAS_CAPTURAS.sql`. Selecciona la pestaña **Results**.
+## 4. Aplicación
+En SSMS ejecutar SQL/05_extension_aplicacion.sql sobre LAB nueva. Copiar los cinco WAV de Aplicacion_Windows/Ejemplos/audio a C:\AutoRadio\audios (crear carpeta). Revisar y ejecutar SQL/06_preparar_demo_audio_local.sql inmediatamente antes de la demo; crea programación relativa al reloj local. Desde CMD entrar a Aplicacion_Windows\AutoRadio.App y ejecutar `dotnet build AutoRadio.App.csproj -c Release`. Abrir `bin\Release\net8.0-windows\win-x64\AutoRadio.exe`. Configuración de referencia: servidor localhost, LAB, seguridad integrada. Revisar AppSettings.cs y ajustes locales en %LOCALAPPDATA%\AutoRadio\ajustes.json si se cambia de instancia. Seleccionar lista Demostración musical, volumen audible y activar PLAY AUTO. Los WAV de prueba son los únicos archivos garantizados en el paquete; rutas de catálogo sintético no implican archivos reales. Revisar historial y spots con SQL/07_consultas_verificacion.sql.
 
-Las capturas del archivo 04 son importantes: la tabla `dbo.EP_ResultadoPrueba`
-debe contener ocho filas APROBADO del último `ejecucion_id`. Si hay un
-FALLIDO, no reportes éxito: revisa `detalle` y el log.
+## 5. Python y ETL
+Desde raíz CMD: `py -3.11 -m venv .venv_spark`, `.venv_spark\Scripts\activate.bat`, `python -m pip install -r requirements.txt`. Ejecutar `python 03_bi/etl_local_validar.py` sobre una copia de trabajo; revisar bitácora y rechazos. El generador 00_datos/generar_datos.py puede regenerar CSV: conservar originales antes de usarlo. No confundir ETL local con carga SQL del DW.
 
-## D. Qué presentar ante el profesor (EP)
-**Criterio 1:** presenta fuentes (CSV ficticios), 6 rechazos del catálogo,
-7 de la agenda, sus causas, 3 requisitos verificables y 3 supuestos justificados.
+## 6. DW y Power BI
+Base existente: RadioCelendinAutoRadio_EF_DW. Ejecutar 03_bi/05_validar_dw_real.sql o VERIFICAR_EF.bat. Referencia: 960 programados, 768 emitidos, 192 omitidos. Abrir PBIX de 03_bi; revisar origen SQL en configuración de orígenes, autenticación Windows, modo Import y actualizar solo si el DW está disponible. Si cambia instancia, editar origen. Los módulos SQL exportados y los inventarios no constituyen instalador completo. No ejecutar version_preliminar sobre DW definitivo. Instalación integral desde cero pendiente de reconstrucción y prueba.
 
-**Criterio 2:** presenta el cronograma de 6+ hitos, ruta crítica, responsables y recursos;
-la ejecución SQL es un hito de viabilidad.
+## 7. MongoDB
+Iniciar servicio local; conexión mongodb://localhost:27017. `mongosh 04_bigdata/04_validar_mongodb_lab.js` verifica la base existente RadioCelendinAutoRadio_EF_NoSQL. El CRUD 01_mongodb_crud.js trabaja sobre autoradio_demo y elimina documentos EF_DEMO previos: usar exclusivamente una base de prueba. No equivale a reconstruir las cinco colecciones del laboratorio.
 
-**Criterio 3:** presenta al menos 2 alternativas técnicas frente a SQL Server
-(procesos en C# vs. ETL externo) usando 3 criterios: trazabilidad, rendimiento
-y mantenibilidad. Los tiempos reales deben medirse en SSMS si se citan.
+## 8. Spark
+Verificar `java -version`, activar entorno Python 3.11 y desde raíz ejecutar `python -m notebook`. Abrir 04_bigdata/03_spark_autoradio.ipynb; ejecutar desde carpeta 04_bigdata para resolver ../03_bi/dashboard_datos.csv. Para benchmark SQL, revisar servidor y ODBC en 04_bigdata/02_benchmark_sqlserver.py antes de ejecutarlo. Conservar CSV original de tiempos; nuevas ejecuciones varían. Comparación exploratoria, no equivalencia experimental estricta.
 
-**Criterio 4:** presenta el test de campaña vencida (rechazada, con ROLLBACK) y
-el registro de auditoría; adjunta al menos dos evidencias: log + captura y un
-veredicto real (viable/requiere ajuste/pivotar).
+## 9. Diagnóstico
+Error 53: instancia o servicio. 18456: permisos Windows. 262: permiso CREATE DATABASE. 2714: objetos existentes, detenerse. Error de certificado: verificar confianza local, no desactivar seguridad en producción. Error de audio: comprobar ruta, lista activa y volumen. Spark: usar Python 3.11 y Java 17, no Python 3.15. Los automatizadores nuevos requieren prueba en Windows; no se presentan como ejecutados.
 
-**Criterio 5:** presenta 4 riesgos mitigados, tres conocimientos previos y dos
-cursos posteriores enlazados al proyecto.
-
-## E. Capturas necesarias
-- [ ] Nombre de la instancia SQL Server (`@@SERVERNAME`, `@@VERSION`).
-- [ ] Base `RadioCelendinAutoRadio` → tablas del Explorador de objetos.
-- [ ] Conteos de datos aceptados/rechazados y motivos.
-- [ ] 3 SP, 3 triggers, 1 función.
-- [ ] Cuña `A0177` y prioridades en `B0001`.
-- [ ] Auditoría de UPDATE confirmado en `dbo.Auditoria`.
-- [ ] Ocho filas de `dbo.EP_ResultadoPrueba`, sin fallidos.
-- [ ] Log de PowerShell o resultado del script 04 con servidor/usuario/fecha.
-
-## F. Explicación sencilla durante la exposición
-1. “Creamos un modelo relacional para canciones, campañas y bloques publicitarios”.
-2. “El proceso recibe datos y separa los inválidos; no los ingresamos a tablas limpias”.
-3. “Un trigger impide programar publicidad vencida; otro audita los cambios”.
-4. “Probamos `ROLLBACK` y `SAVEPOINT`: si hay un error, no quedan cambios indebidos”.
-5. “Guardamos log y capturas del entorno SQL para respaldar la viabilidad”.
-
-## G. Errores frecuentes
-**Error 53 / server not found:** el nombre de la instancia es incorrecto o el
-servicio SQL Server está detenido. Usa exactamente el nombre de SSMS.
-
-**Error 18456:** la cuenta de Windows no tiene acceso a ese servidor; solicita
-permisos al administrador del laboratorio.
-
-**Error 262:** la cuenta no puede ejecutar `CREATE DATABASE`.
-El docente debe autorizarlo en una instancia de pruebas.
-
-**Error 2714:** la base u objeto ya existe parcialmente. No borres nada; muestra
-el mensaje para adaptar la instalación sin perder datos.
-
-**Algunas pruebas FALLIDO:** abre `dbo.EP_ResultadoPrueba` y compara los conteos;
-no sigas presentándolas como aprobadas hasta corregir el error.
-
-**Trusted certificate:** el lanzador permite `TrustServerCertificate=True` solo
-para la instalación local de laboratorio; no es una configuración segura para
-despliegues reales.
-
-## H. Qué todavía NO representa este paquete
-No entrega un `.exe` de Windows Forms, ni reproduce audio ni implementa el ETL
-del proyecto EF; cumple la práctica EP de automatización SQL y evidencia
-de viabilidad. La ejecución real debe hacerse en tu PC con SQL Server.
+## 10. Demostración existente
+No reinstalar ni recargar. Abrir AutoRadio, SSMS, PBIX, Compass y notebook con resultados guardados. Usar verificadores de solo lectura. Conservar capturas reales y no publicar cuentas, credenciales o música comercial.

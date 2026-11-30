@@ -75,3 +75,7 @@ Fuente: salidas de consola y CSV comunicados por el estudiante. Se omiten usuari
 ## Permisos efectivos BI en DW reconstruido — 30/11/2026
 
 En SQLEXPRESS, EXECUTE AS USER='usr_BI_Consulta' permitió consultar 960 filas de dbo.vw_BI_Emisiones_Protegida. HAS_PERMS_BY_NAME sobre dbo.FactEmision devolvió 0 para SELECT, INSERT, UPDATE y DELETE. REVERT completado sin errores según salida de consola del estudiante. Se comprueba acceso autorizado a la vista y ausencia de permisos efectivos directos sobre la tabla de hechos; no se ejecutaron escrituras ni se afirma una auditoría exhaustiva de seguridad. Actualiza el pendiente de permisos BI de la sección anterior.
+
+## Protección contra reinstalaciones — 30/11/2026
+
+SQL Server y MongoDB rechazaron la segunda carga sobre bases existentes. El primer rechazo SQL intentó exportar evidencias desde master; se corrigió en b59788c. La repetición a las 16:03:30–16:03:31 hora local devolvió código 2 y mensaje PROTECCION sin error secundario. Consulta posterior en SQLEXPRESS confirmó 180 audios, 768 EMITIDA y 192 OMITIDA. MongoDB rechazó la carga en la base de verificación con mensaje Base existente: no se modifica. Pendiente probar rechazo del instalador DW y aplicación contra la instancia nueva.

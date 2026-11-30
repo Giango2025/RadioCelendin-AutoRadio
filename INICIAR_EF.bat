@@ -13,9 +13,13 @@ echo 6. Validar MongoDB existente
 echo 7. Instalar DW nuevo desde OLTP inicial
 echo 8. Validar datos para reconstruccion MongoDB
 echo 9. Crear MongoDB nuevo (solo laboratorio)
+echo A. Preparar audio en instalacion nueva
+echo E. Ejecutar ETL en copia de trabajo
 echo 0. Salir
-choice /c 1234567890 /n /m "Seleccione: "
-if errorlevel 10 exit /b 0
+choice /c 123456789AE0 /n /m "Seleccione: "
+if errorlevel 12 exit /b 0
+if errorlevel 11 goto etl
+if errorlevel 10 goto audio
 if errorlevel 9 goto mongocargar
 if errorlevel 8 goto mongodatos
 if errorlevel 7 goto dw
@@ -59,6 +63,12 @@ goto resultado
 choice /c SN /m "Crear base MongoDB local nueva"
 if errorlevel 2 goto menu
 .venv_spark\Scripts\python.exe 04_bigdata\05_cargar_mongodb_lab.py --aplicar
+goto resultado
+:audio
+call PREPARAR_AUDIO_EF.bat
+goto resultado
+:etl
+call EJECUTAR_ETL_EF.bat
 goto resultado
 :resultado
  echo Codigo de salida: %ERRORLEVEL%

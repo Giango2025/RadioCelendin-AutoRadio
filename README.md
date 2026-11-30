@@ -56,3 +56,7 @@ Consultar [control EF](05_docs/CONTROL_EF_FINAL.md). Los scripts de `03_bi/versi
 5. Abrir PBIX y notebook. Opciones 1 y 6 verifican bases existentes sin modificar datos.
 
 No ejecutar los instaladores nuevos en la PC de demostración ya configurada. No se han probado en Windows; no se garantiza equivalencia exacta con las bases originales. Revisar [estado de reproducibilidad](05_docs/REPRODUCIBILIDAD_EF.md).
+
+## Benchmark equivalente EF
+
+Ejecutar `python 04_bigdata/06_benchmark_equivalente.py --server localhost` (ajustar instancia). Compara agregaciones sobre las mismas muestras del DW y registra medianas y resultados en un CSV nuevo. SQL incluye transferencia ODBC; Spark usa datos precargados. Pendiente de ejecución en laboratorio; no hay nuevos tiempos verificados. El informe con identificadores universitarios se entrega por aula virtual.

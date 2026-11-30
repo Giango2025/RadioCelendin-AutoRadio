@@ -72,6 +72,7 @@ try {
     $script:Conexion.ConnectionString = $builder.ConnectionString
     $script:Conexion.Open()
     Escribir-Log "Conectado correctamente a: $Servidor / Windows Authentication"
+    if ($SoloPruebas) { throw 'Las pruebas historicas modifican datos sinteticos. Use VERIFICAR_EF.bat para diagnosticar una base existente.' }
     if (-not $SoloPruebas) {
         $guard = $script:Conexion.CreateCommand()
         $guard.CommandText = "SELECT DB_ID(N'RadioCelendinAutoRadio_EF_LAB')"

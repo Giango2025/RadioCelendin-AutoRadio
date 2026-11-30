@@ -38,3 +38,10 @@ Windows, SQL Server, SSMS, .NET 8 SDK, Power BI Desktop, MongoDB/mongosh, Python
 ## Limitaciones y privacidad
 
 Consultar [control EF](05_docs/CONTROL_EF_FINAL.md). Los scripts de `03_bi/version_preliminar/` y los complementos históricos no deben confundirse con la implementación definitiva. La comparación de rendimiento es exploratoria, no una conclusión universal. La confianza del certificado SQL es una configuración local de laboratorio. No publicar credenciales, datos reales de clientes, identificadores universitarios ni música comercial. Revisar documentos históricos antes de compartir el repositorio. El informe académico EF definitivo se incorpora por separado.
+
+## Inicio rápido EF
+
+- [Guía paso a paso EF](GUIA_PASO_A_PASO.md): versiones, localhost, instancia Express, instalación, audio, ETL, BI, MongoDB y Spark.
+- `VERIFICAR_EF.bat`: diagnóstico de instalación existente, solo lectura SQL.
+- `Herramientas/Ejecutar_SQLServer.ps1`: instalación OLTP nueva con protección de base existente.
+- Los automatizadores modificados requieren validación en Windows. La reconstrucción completa del DW y MongoDB de laboratorio aún no está automatizada.

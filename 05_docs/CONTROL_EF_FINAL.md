@@ -40,7 +40,7 @@ Los datasets utilizados son sintéticos. Los resultados corresponden a pruebas d
 
 - La comparación de rendimiento es exploratoria.
 
-- La reconstrucción integral del DW definitivo requiere completar su script de instalación.
+- Se añadieron reconstrucciones propuestas del DW y MongoDB. Están pendientes de validación en los motores; no constituyen restauraciones exactas de la instalación original.
 
 - Los scripts preliminares se conservan únicamente como referencia histórica.
 
@@ -48,3 +48,7 @@ Los datasets utilizados son sintéticos. Los resultados corresponden a pruebas d
 
 - La rama ef-final fue publicada y su estructura remota verificada. La documentación académica definitiva sigue pendiente.
 
+
+## Cierre de reproducibilidad
+
+Ver [REPRODUCIBILIDAD_EF.md](REPRODUCIBILIDAD_EF.md). La evidencia histórica se conserva separada de los scripts incorporados después de las pruebas del laboratorio.

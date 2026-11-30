@@ -46,7 +46,7 @@ Los datasets utilizados son sintéticos. Los resultados corresponden a pruebas d
 
 - La configuración de confianza del certificado SQL corresponde al entorno local de laboratorio.
 
-- La rama ef-final fue publicada y su estructura remota verificada. La documentación académica definitiva sigue pendiente.
+- La rama ef-final fue integrada en main mediante PR #1, commit a7e6dd1; la rama principal es la referencia de entrega. La documentación académica definitiva sigue pendiente.
 
 
 ## Cierre de reproducibilidad
@@ -59,3 +59,6 @@ Ver [REPRODUCIBILIDAD_EF.md](REPRODUCIBILIDAD_EF.md). La evidencia histórica se
 - [Cursor frente a conjuntos](../01_automatizacion/comparacion_cursor_conjunto_20261130.csv): diez repeticiones por alternativa, 967 filas del lote 1, equivalencia OK en las 20 mediciones. Medianas 62002.5 y 4002 microsegundos respectivamente. Se evaluó conversión y normalización aisladas en tablas temporales, no el ETL completo.
 - Entorno confirmado: instancia predeterminada localhost, Python 3.11.9, PyODBC 5.5.0, ODBC 18, Spark 3.5.3 y Java 17. La instancia SQLEXPRESS no contiene las bases del proyecto. Las bases LAB, DW y RESTORE aparecen ONLINE; esto no sustituye una nueva prueba de restauración.
 - La instalación limpia integral sigue pendiente. No reinstalar el entorno de demostración.
+
+
+Validación adicional del DW (30/11/2026, instalación existente): consulta de solo lectura a dbo.FactEmision confirmó 960 filas, SUM(Emitidos)=768 y 192 omisiones calculadas por diferencia. No acredita instalación limpia ni revalida todos los KPI.

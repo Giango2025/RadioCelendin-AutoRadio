@@ -73,14 +73,20 @@ try {
     $script:Conexion.Open()
     Escribir-Log "Conectado correctamente a: $Servidor / Windows Authentication"
     if (-not $SoloPruebas) {
+        $guard = $script:Conexion.CreateCommand()
+        $guard.CommandText = "SELECT DB_ID(N'RadioCelendinAutoRadio_EF_LAB')"
+        $existing = $guard.ExecuteScalar()
+        $guard.Dispose()
+        if ($null -ne $existing -and $existing -ne [DBNull]::Value) { throw 'La base EF LAB ya existe. Instalacion cancelada para proteger datos.' }
+
         # No volver a cargar los 1.153 INSERT de staging en una base que ya tiene catalogo.
         $comprobar = $script:Conexion.CreateCommand()
-        $comprobar.CommandText = "SELECT OBJECT_ID(N'RadioCelendinAutoRadio.dbo.Audio',N'U')"
+        $comprobar.CommandText = "SELECT OBJECT_ID(N'RadioCelendinAutoRadio_EF_LAB.dbo.Audio',N'U')"
         $existeTabla = $comprobar.ExecuteScalar()
         $comprobar.Dispose()
         if (($null -ne $existeTabla) -and ($existeTabla -ne [DBNull]::Value)) {
             $comprobar = $script:Conexion.CreateCommand()
-            $comprobar.CommandText = "SELECT COUNT(*) FROM RadioCelendinAutoRadio.dbo.Audio"
+            $comprobar.CommandText = "SELECT COUNT(*) FROM RadioCelendinAutoRadio_EF_LAB.dbo.Audio"
             $nFilas = [int]$comprobar.ExecuteScalar()
             $comprobar.Dispose()
             if ($nFilas -gt 0) {

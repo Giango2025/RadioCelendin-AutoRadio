@@ -10,9 +10,15 @@ echo 3. Preparar entorno Python 3.11
 echo 4. Compilar AutoRadio
 echo 5. Abrir guia EF
 echo 6. Validar MongoDB existente
+echo 7. Instalar DW nuevo desde OLTP inicial
+echo 8. Validar datos para reconstruccion MongoDB
+echo 9. Crear MongoDB nuevo (solo laboratorio)
 echo 0. Salir
-choice /c 1234560 /n /m "Seleccione: "
-if errorlevel 7 exit /b 0
+choice /c 1234567890 /n /m "Seleccione: "
+if errorlevel 10 exit /b 0
+if errorlevel 9 goto mongocargar
+if errorlevel 8 goto mongodatos
+if errorlevel 7 goto dw
 if errorlevel 6 goto mongo
 if errorlevel 5 goto guia
 if errorlevel 4 goto compilar
@@ -42,6 +48,17 @@ start "" "%~dp0GUIA_PASO_A_PASO.md"
 goto menu
 :mongo
 mongosh "mongodb://localhost:27017" --file "04_bigdata\04_validar_mongodb_lab.js"
+goto resultado
+:dw
+call INSTALAR_DW_EF.bat
+goto resultado
+:mongodatos
+.venv_spark\Scripts\python.exe 04_bigdata\05_cargar_mongodb_lab.py
+goto resultado
+:mongocargar
+choice /c SN /m "Crear base MongoDB local nueva"
+if errorlevel 2 goto menu
+.venv_spark\Scripts\python.exe 04_bigdata\05_cargar_mongodb_lab.py --aplicar
 goto resultado
 :resultado
  echo Codigo de salida: %ERRORLEVEL%

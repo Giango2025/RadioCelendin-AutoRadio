@@ -1,21 +1,63 @@
-# Build artifacts and IDE
+# Compilacion C# e IDE
 **/bin/
 **/obj/
 .vs/
 .vscode/
 .idea/
-# Local environments, temporary files, credentials
+*.user
+*.suo
+
+# Python y Apache Spark
+.venv/
+.venv_spark/
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.pytest_cache/
+spark-warehouse/
+metastore_db/
+derby.log
+
+# Seguridad y credenciales
 .env
 .env.*
 !.env.example
-*.user
-*.suo
 *.pfx
 *.key
+*.pem
+*.p12
+*.token
+ajustes.json
+credentials.json
+secrets.json
+
+# Respaldos SQL Server
 *.bak
 *.mdf
 *.ldf
-__pycache__/
-*.pyc
+*.trn
+
+# Respaldos y archivos temporales
+respaldo_v1/
+respaldo_v2/
+*.tmp
+*.zip
+~$*
 .DS_Store
 Thumbs.db
+
+# Archivos multimedia privados
+*.mp3
+*.flac
+*.ogg
+*.m4a
+*.aac
+*.wma
+*.wav
+
+# Audios sinteticos de demostracion
+!Aplicacion_Windows/Ejemplos/audio/*_prueba*.wav
+
+# Power BI
+*.pbix.tmp

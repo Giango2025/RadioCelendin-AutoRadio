@@ -26,3 +26,10 @@ Se leyeron los CSV y JSON publicados y se contrastaron sus claves y conteos medi
 No publicar respaldos con datos personales, usuarios locales, credenciales, identificadores universitarios ni música comercial. Los documentos EP históricos pueden incluir identificadores: revisar acceso y contenido antes de difundir. Una eliminación del archivo actual no borra el historial Git; no reescribirlo sin autorización. El informe EF y la declaración IA se entregan por canal académico, previa revisión de privacidad.
 
 Estado: reconstrucciones publicadas y revisión estática parcial realizada; ejecución integral en motores y Windows pendiente. No se certifica ausencia de errores.
+
+## Pruebas adicionales ejecutadas el 30/11/2026
+
+- [SQL Server frente a Spark](../04_bigdata/benchmark_equivalente_20261130T164709161346Z.csv): cinco repeticiones por motor y muestra; 100, 500 y 960 filas, equivalencia OK. Medianas SQL/Spark en segundos: 0.002456/0.566118, 0.004579/0.380938 y 0.006369/0.293927. SQL incluye transferencia ODBC y Spark datos precargados; no mide ingesta ni escalabilidad distribuida.
+- [Cursor frente a conjuntos](../01_automatizacion/comparacion_cursor_conjunto_20261130.csv): diez repeticiones por alternativa, 967 filas del lote 1, equivalencia OK en las 20 mediciones. Medianas 62002.5 y 4002 microsegundos respectivamente. Se evaluó conversión y normalización aisladas en tablas temporales, no el ETL completo.
+- Entorno confirmado: instancia predeterminada localhost, Python 3.11.9, PyODBC 5.5.0, ODBC 18, Spark 3.5.3 y Java 17. La instancia SQLEXPRESS no contiene las bases del proyecto. Las bases LAB, DW y RESTORE aparecen ONLINE; esto no sustituye una nueva prueba de restauración.
+- La instalación limpia integral sigue pendiente. No reinstalar el entorno de demostración.

@@ -78,7 +78,10 @@ try {
         $guard.CommandText = "SELECT DB_ID(N'RadioCelendinAutoRadio_EF_LAB')"
         $existing = $guard.ExecuteScalar()
         $guard.Dispose()
-        if ($null -ne $existing -and $existing -ne [DBNull]::Value) { throw 'La base EF LAB ya existe. Instalacion cancelada para proteger datos.' }
+        if ($null -ne $existing -and $existing -ne [DBNull]::Value) {
+            Escribir-Log 'PROTECCION: La base EF LAB ya existe. Instalacion cancelada para proteger datos.'
+            exit 2
+        }
 
         # No volver a cargar los 1.153 INSERT de staging en una base que ya tiene catalogo.
         $comprobar = $script:Conexion.CreateCommand()
@@ -129,7 +132,7 @@ try {
     exit 0
 } catch {
     Escribir-Log ("FALLO: " + $_.Exception.Message)
-    if ($script:Conexion -and $script:Conexion.State -eq [System.Data.ConnectionState]::Open) {
+    if ($script:Conexion -and $script:Conexion.State -eq [System.Data.ConnectionState]::Open -and $script:Conexion.Database -eq 'RadioCelendinAutoRadio_EF_LAB') {
         try { Exportar-Evidencias } catch { Escribir-Log ("No se pudo exportar la evidencia: " + $_.Exception.Message) }
     }
     exit 1

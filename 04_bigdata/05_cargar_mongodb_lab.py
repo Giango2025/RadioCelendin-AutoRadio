@@ -68,6 +68,7 @@ def preparar():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--base", choices=[DB, DB+"_Verificacion"], default=DB, help="base nueva de laboratorio o verificacion aislada")
     parser.add_argument("--aplicar", action="store_true", help="crear base local nueva")
     args = parser.parse_args()
     datos = preparar()
@@ -78,9 +79,9 @@ def main():
     from pymongo import MongoClient
     with MongoClient("mongodb://localhost:27017",serverSelectionTimeoutMS=5000) as client:
         client.admin.command("ping")
-        if DB in client.list_database_names():
+        if args.base in client.list_database_names():
             raise SystemExit("Base existente: no se modifica.")
-        db = client[DB]
+        db = client[args.base]
         # Si falla una fase, queda una base parcial. No se borra automaticamente.
         for nombre, docs in datos.items():
             db.create_collection(nombre)
@@ -94,6 +95,10 @@ def main():
         for nombre,docs in datos.items():
             if db[nombre].count_documents({}) != len(docs):
                 raise RuntimeError("Conteo incorrecto: "+nombre)
+        res = list(db.emisiones.aggregate([{"$group":{"_id":None,"programados":{"$sum":1},"emitidos":{"$sum":"$emitidos"},"omitidos":{"$sum":"$omitidos"},"tiempo":{"$sum":{"$multiply":["$emitidos","$duracion_seg"]}},"atraso":{"$avg":"$atraso_seg"}}}]))[0]
+        if (res["programados"],res["emitidos"],res["omitidos"],res["tiempo"],round(res["atraso"],2)) != (960,768,192,29696,36.98):
+            raise RuntimeError("Indicadores MongoDB distintos de referencia")
+        print(json.dumps({"base":args.base,"colecciones":{n:db[n].count_documents({}) for n in datos},"indices":{n:list(db[n].index_information()) for n in datos},"indicadores":res},ensure_ascii=False))
         print("Carga finalizada. Esquema reconstruido; no equivale a evidencia previa.")
 
 if __name__ == "__main__":

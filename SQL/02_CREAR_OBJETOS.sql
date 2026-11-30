@@ -1,5 +1,5 @@
-/* Objetos verificables: 3 SP, 2 triggers de integridad/auditoría, 1 función y SAVE TRANSACTION. */
-USE RadioCelendinAutoRadio;
+﻿/* Objetos verificables: 3 SP, 2 triggers de integridad/auditoría, 1 función y SAVE TRANSACTION. */
+USE RadioCelendinAutoRadio_EF_LAB;
 GO
 CREATE OR ALTER FUNCTION dbo.fn_DuracionBloque(@BloqueId INT)
 RETURNS INT

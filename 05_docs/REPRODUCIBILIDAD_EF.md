@@ -45,3 +45,11 @@ Pruebas realizadas por el estudiante sobre el commit 022b9b0, en una segunda car
 - `EJECUTAR_ETL_EF.bat`: tras crear .venv_spark con Python 3.11 e instalar pandas 2.2.3, ejecutó el ETL local en carpeta temporal. Audios 186/180/6, agenda 967/960/7 (entrada/aceptados/rechazados), 480 bloques, 12 campañas, 768 emitidos, 192 omitidos, cumplimiento 80 %, atraso medio 36.98 s, 13 causas de rechazo con un registro cada una; duración 0.2494 s. Resultados reportados por consola, no equivalen a ejecutar el ETL SQL ni a una restauración BSON.
 
 Pendiente: instalación de motores y bases nuevas en entorno aislado, carga MongoDB real independiente, prueba de audio y ejecución de la aplicación reconstruida. No se declara reproducibilidad integral.
+
+## Validación adicional de MongoDB existente — 30/11/2026
+
+Servicio MongoDB activo y conexión local mediante PyMongo confirmada (ping ok: 1.0). La base RadioCelendinAutoRadio_EF_NoSQL contiene cinco colecciones: audios 12, auditoria 3, campanas 12, clientes 12 y emisiones 960 (999 documentos en total).
+
+Consultas de agregación de solo lectura sobre el esquema real (campos sensibles a mayúsculas: Estado, Programados, Emitidos, Omitidos, TiempoEmitidoSeg, AtrasoSeg) devolvieron 768 EMITIDA y 192 OMITIDA; sumas 960 programados, 768 emitidos, 192 omitidos y 29696 segundos emitidos; promedio AtrasoSeg 36.98046875 s. Coinciden los indicadores agregados con las referencias del laboratorio (80 % de cumplimiento y 36.98 s redondeados).
+
+El esquema real protegido y los conteos de audios/auditoría difieren de la reconstrucción propuesta desde CSV (180 audios y un registro de auditoría preparado). No se considera una restauración exacta ni se atribuye a los documentos de audio un significado no verificado. No se modificó MongoDB. La prueba de carga independiente en una base nueva sigue pendiente. mongosh no fue localizado en PATH; PyMongo permitió realizar la comprobación sin instalarlo.

@@ -1,34 +1,32 @@
-﻿-- Datos FICTICIOS. Ejecutar después de 01_modelo.sql y 02_objetos.sql.
-USE RadioCelendinAutoRadio;
+﻿USE RadioCelendinAutoRadio_EF_LAB;
 GO
-SET NOCOUNT ON;
 SET XACT_ABORT ON;
+IF EXISTS(SELECT 1 FROM dbo.Audio) THROW 52010, 'Use una base de laboratorio vacia',1;
 BEGIN TRAN;
-IF NOT EXISTS(SELECT 1 FROM dbo.Cliente WHERE nombre=N'Empresa ficticia 01') INSERT dbo.Cliente(nombre) VALUES (N'Empresa ficticia 01');
-IF NOT EXISTS(SELECT 1 FROM dbo.Campana WHERE codigo=N'C01') INSERT dbo.Campana(codigo,cliente_id,nombre,fecha_inicio,fecha_fin) SELECT N'C01',cliente_id,N'Campaña de demostración 01','2026-01-01','2027-02-28' FROM dbo.Cliente WHERE nombre=N'Empresa ficticia 01';
-IF NOT EXISTS(SELECT 1 FROM dbo.Cliente WHERE nombre=N'Empresa ficticia 02') INSERT dbo.Cliente(nombre) VALUES (N'Empresa ficticia 02');
-IF NOT EXISTS(SELECT 1 FROM dbo.Campana WHERE codigo=N'C02') INSERT dbo.Campana(codigo,cliente_id,nombre,fecha_inicio,fecha_fin) SELECT N'C02',cliente_id,N'Campaña de demostración 02','2026-01-01','2027-02-28' FROM dbo.Cliente WHERE nombre=N'Empresa ficticia 02';
-IF NOT EXISTS(SELECT 1 FROM dbo.Cliente WHERE nombre=N'Empresa ficticia 03') INSERT dbo.Cliente(nombre) VALUES (N'Empresa ficticia 03');
-IF NOT EXISTS(SELECT 1 FROM dbo.Campana WHERE codigo=N'C03') INSERT dbo.Campana(codigo,cliente_id,nombre,fecha_inicio,fecha_fin) SELECT N'C03',cliente_id,N'Campaña de demostración 03','2026-01-01','2027-02-28' FROM dbo.Cliente WHERE nombre=N'Empresa ficticia 03';
-IF NOT EXISTS(SELECT 1 FROM dbo.Cliente WHERE nombre=N'Empresa ficticia 04') INSERT dbo.Cliente(nombre) VALUES (N'Empresa ficticia 04');
-IF NOT EXISTS(SELECT 1 FROM dbo.Campana WHERE codigo=N'C04') INSERT dbo.Campana(codigo,cliente_id,nombre,fecha_inicio,fecha_fin) SELECT N'C04',cliente_id,N'Campaña de demostración 04','2026-01-01','2027-02-28' FROM dbo.Cliente WHERE nombre=N'Empresa ficticia 04';
-IF NOT EXISTS(SELECT 1 FROM dbo.Cliente WHERE nombre=N'Empresa ficticia 05') INSERT dbo.Cliente(nombre) VALUES (N'Empresa ficticia 05');
-IF NOT EXISTS(SELECT 1 FROM dbo.Campana WHERE codigo=N'C05') INSERT dbo.Campana(codigo,cliente_id,nombre,fecha_inicio,fecha_fin) SELECT N'C05',cliente_id,N'Campaña de demostración 05','2026-01-01','2027-02-28' FROM dbo.Cliente WHERE nombre=N'Empresa ficticia 05';
-IF NOT EXISTS(SELECT 1 FROM dbo.Cliente WHERE nombre=N'Empresa ficticia 06') INSERT dbo.Cliente(nombre) VALUES (N'Empresa ficticia 06');
-IF NOT EXISTS(SELECT 1 FROM dbo.Campana WHERE codigo=N'C06') INSERT dbo.Campana(codigo,cliente_id,nombre,fecha_inicio,fecha_fin) SELECT N'C06',cliente_id,N'Campaña de demostración 06','2026-01-01','2027-02-28' FROM dbo.Cliente WHERE nombre=N'Empresa ficticia 06';
-IF NOT EXISTS(SELECT 1 FROM dbo.Cliente WHERE nombre=N'Empresa ficticia 07') INSERT dbo.Cliente(nombre) VALUES (N'Empresa ficticia 07');
-IF NOT EXISTS(SELECT 1 FROM dbo.Campana WHERE codigo=N'C07') INSERT dbo.Campana(codigo,cliente_id,nombre,fecha_inicio,fecha_fin) SELECT N'C07',cliente_id,N'Campaña de demostración 07','2026-01-01','2027-02-28' FROM dbo.Cliente WHERE nombre=N'Empresa ficticia 07';
-IF NOT EXISTS(SELECT 1 FROM dbo.Cliente WHERE nombre=N'Empresa ficticia 08') INSERT dbo.Cliente(nombre) VALUES (N'Empresa ficticia 08');
-IF NOT EXISTS(SELECT 1 FROM dbo.Campana WHERE codigo=N'C08') INSERT dbo.Campana(codigo,cliente_id,nombre,fecha_inicio,fecha_fin) SELECT N'C08',cliente_id,N'Campaña de demostración 08','2026-01-01','2027-02-28' FROM dbo.Cliente WHERE nombre=N'Empresa ficticia 08';
-IF NOT EXISTS(SELECT 1 FROM dbo.Cliente WHERE nombre=N'Empresa ficticia 09') INSERT dbo.Cliente(nombre) VALUES (N'Empresa ficticia 09');
-IF NOT EXISTS(SELECT 1 FROM dbo.Campana WHERE codigo=N'C09') INSERT dbo.Campana(codigo,cliente_id,nombre,fecha_inicio,fecha_fin) SELECT N'C09',cliente_id,N'Campaña de demostración 09','2026-01-01','2027-02-28' FROM dbo.Cliente WHERE nombre=N'Empresa ficticia 09';
-IF NOT EXISTS(SELECT 1 FROM dbo.Cliente WHERE nombre=N'Empresa ficticia 10') INSERT dbo.Cliente(nombre) VALUES (N'Empresa ficticia 10');
-IF NOT EXISTS(SELECT 1 FROM dbo.Campana WHERE codigo=N'C10') INSERT dbo.Campana(codigo,cliente_id,nombre,fecha_inicio,fecha_fin) SELECT N'C10',cliente_id,N'Campaña de demostración 10','2026-01-01','2027-02-28' FROM dbo.Cliente WHERE nombre=N'Empresa ficticia 10';
-IF NOT EXISTS(SELECT 1 FROM dbo.Cliente WHERE nombre=N'Empresa ficticia 11') INSERT dbo.Cliente(nombre) VALUES (N'Empresa ficticia 11');
-IF NOT EXISTS(SELECT 1 FROM dbo.Campana WHERE codigo=N'C11') INSERT dbo.Campana(codigo,cliente_id,nombre,fecha_inicio,fecha_fin) SELECT N'C11',cliente_id,N'Campaña de demostración 11','2026-01-01','2027-02-28' FROM dbo.Cliente WHERE nombre=N'Empresa ficticia 11';
-IF NOT EXISTS(SELECT 1 FROM dbo.Cliente WHERE nombre=N'Empresa ficticia 12') INSERT dbo.Cliente(nombre) VALUES (N'Empresa ficticia 12');
-IF NOT EXISTS(SELECT 1 FROM dbo.Campana WHERE codigo=N'C12') INSERT dbo.Campana(codigo,cliente_id,nombre,fecha_inicio,fecha_fin) SELECT N'C12',cliente_id,N'Campaña de demostración 12','2026-01-01','2027-02-28' FROM dbo.Cliente WHERE nombre=N'Empresa ficticia 12';
-DELETE FROM dbo.StgAudio WHERE lote_id = 1;
+INSERT dbo.Cliente(nombre) VALUES (N'Empresa ficticia 01');
+INSERT dbo.Campana(codigo,cliente_id,nombre,fecha_inicio,fecha_fin) SELECT N'C01',cliente_id,N'Campaña de demostración 01',N'2026-01-01',N'2027-02-28' FROM dbo.Cliente WHERE nombre=N'Empresa ficticia 01';
+INSERT dbo.Cliente(nombre) VALUES (N'Empresa ficticia 02');
+INSERT dbo.Campana(codigo,cliente_id,nombre,fecha_inicio,fecha_fin) SELECT N'C02',cliente_id,N'Campaña de demostración 02',N'2026-01-01',N'2027-02-28' FROM dbo.Cliente WHERE nombre=N'Empresa ficticia 02';
+INSERT dbo.Cliente(nombre) VALUES (N'Empresa ficticia 03');
+INSERT dbo.Campana(codigo,cliente_id,nombre,fecha_inicio,fecha_fin) SELECT N'C03',cliente_id,N'Campaña de demostración 03',N'2026-01-01',N'2027-02-28' FROM dbo.Cliente WHERE nombre=N'Empresa ficticia 03';
+INSERT dbo.Cliente(nombre) VALUES (N'Empresa ficticia 04');
+INSERT dbo.Campana(codigo,cliente_id,nombre,fecha_inicio,fecha_fin) SELECT N'C04',cliente_id,N'Campaña de demostración 04',N'2026-01-01',N'2027-02-28' FROM dbo.Cliente WHERE nombre=N'Empresa ficticia 04';
+INSERT dbo.Cliente(nombre) VALUES (N'Empresa ficticia 05');
+INSERT dbo.Campana(codigo,cliente_id,nombre,fecha_inicio,fecha_fin) SELECT N'C05',cliente_id,N'Campaña de demostración 05',N'2026-01-01',N'2027-02-28' FROM dbo.Cliente WHERE nombre=N'Empresa ficticia 05';
+INSERT dbo.Cliente(nombre) VALUES (N'Empresa ficticia 06');
+INSERT dbo.Campana(codigo,cliente_id,nombre,fecha_inicio,fecha_fin) SELECT N'C06',cliente_id,N'Campaña de demostración 06',N'2026-01-01',N'2027-02-28' FROM dbo.Cliente WHERE nombre=N'Empresa ficticia 06';
+INSERT dbo.Cliente(nombre) VALUES (N'Empresa ficticia 07');
+INSERT dbo.Campana(codigo,cliente_id,nombre,fecha_inicio,fecha_fin) SELECT N'C07',cliente_id,N'Campaña de demostración 07',N'2026-01-01',N'2027-02-28' FROM dbo.Cliente WHERE nombre=N'Empresa ficticia 07';
+INSERT dbo.Cliente(nombre) VALUES (N'Empresa ficticia 08');
+INSERT dbo.Campana(codigo,cliente_id,nombre,fecha_inicio,fecha_fin) SELECT N'C08',cliente_id,N'Campaña de demostración 08',N'2026-01-01',N'2027-02-28' FROM dbo.Cliente WHERE nombre=N'Empresa ficticia 08';
+INSERT dbo.Cliente(nombre) VALUES (N'Empresa ficticia 09');
+INSERT dbo.Campana(codigo,cliente_id,nombre,fecha_inicio,fecha_fin) SELECT N'C09',cliente_id,N'Campaña de demostración 09',N'2026-01-01',N'2027-02-28' FROM dbo.Cliente WHERE nombre=N'Empresa ficticia 09';
+INSERT dbo.Cliente(nombre) VALUES (N'Empresa ficticia 10');
+INSERT dbo.Campana(codigo,cliente_id,nombre,fecha_inicio,fecha_fin) SELECT N'C10',cliente_id,N'Campaña de demostración 10',N'2026-01-01',N'2027-02-28' FROM dbo.Cliente WHERE nombre=N'Empresa ficticia 10';
+INSERT dbo.Cliente(nombre) VALUES (N'Empresa ficticia 11');
+INSERT dbo.Campana(codigo,cliente_id,nombre,fecha_inicio,fecha_fin) SELECT N'C11',cliente_id,N'Campaña de demostración 11',N'2026-01-01',N'2027-02-28' FROM dbo.Cliente WHERE nombre=N'Empresa ficticia 11';
+INSERT dbo.Cliente(nombre) VALUES (N'Empresa ficticia 12');
+INSERT dbo.Campana(codigo,cliente_id,nombre,fecha_inicio,fecha_fin) SELECT N'C12',cliente_id,N'Campaña de demostración 12',N'2026-01-01',N'2027-02-28' FROM dbo.Cliente WHERE nombre=N'Empresa ficticia 12';
 INSERT dbo.StgAudio(lote_id,codigo,titulo,artista,genero,tipo,duracion_seg,formato,ruta) VALUES (1,N'A0001',N'Pista musical 001',N'Artista 02',N'Folclore',N'MUSICA',N'151',N'WAV',N'C:/AutoRadio/audios/A0001.wav');
 INSERT dbo.StgAudio(lote_id,codigo,titulo,artista,genero,tipo,duracion_seg,formato,ruta) VALUES (1,N'A0002',N'Pista musical 002',N'Artista 03',N'Pop',N'MUSICA',N'152',N'FLAC',N'C:/AutoRadio/audios/A0002.flac');
 INSERT dbo.StgAudio(lote_id,codigo,titulo,artista,genero,tipo,duracion_seg,formato,ruta) VALUES (1,N'A0003',N'Pista musical 003',N'Artista 04',N'Rock',N'MUSICA',N'153',N'OGG',N'C:/AutoRadio/audios/A0003.ogg');
@@ -215,7 +213,6 @@ INSERT dbo.StgAudio(lote_id,codigo,titulo,artista,genero,tipo,duracion_seg,forma
 INSERT dbo.StgAudio(lote_id,codigo,titulo,artista,genero,tipo,duracion_seg,formato,ruta) VALUES (1,N'A9998',N'Pista musical 009',N'Artista 10',N'Balada',N'MUSICA',N'159',N'EXE',N'C:/AutoRadio/audios/A0009.wav');
 INSERT dbo.StgAudio(lote_id,codigo,titulo,artista,genero,tipo,duracion_seg,formato,ruta) VALUES (1,N'A9999',N'Pista musical 010',N'Artista 11',N'Cumbia',N'MUSICA',N'160',N'FLAC',N'');
 INSERT dbo.StgAudio(lote_id,codigo,titulo,artista,genero,tipo,duracion_seg,formato,ruta) VALUES (1,N'A9996',N'Pista musical 011',N'Artista 12',N'Folclore',N'VIDEO',N'161',N'OGG',N'C:/AutoRadio/audios/A0011.ogg');
-DELETE FROM dbo.StgAgenda WHERE lote_id = 1;
 INSERT dbo.StgAgenda(lote_id,bloque_ref,fecha_hora,codigo_campana,codigo_audio,prioridad,estado,emision_real) VALUES (1,N'B0001',N'2026-11-01 06:00:00',N'C01',N'A0143',N'1',N'EMITIDA',N'2026-11-01 06:00:20');
 INSERT dbo.StgAgenda(lote_id,bloque_ref,fecha_hora,codigo_campana,codigo_audio,prioridad,estado,emision_real) VALUES (1,N'B0001',N'2026-11-01 06:00:00',N'C02',N'A0144',N'2',N'EMITIDA',N'2026-11-01 06:00:33');
 INSERT dbo.StgAgenda(lote_id,bloque_ref,fecha_hora,codigo_campana,codigo_audio,prioridad,estado,emision_real) VALUES (1,N'B0002',N'2026-11-01 06:45:00',N'C02',N'A0144',N'1',N'EMITIDA',N'2026-11-01 06:45:27');
@@ -1183,10 +1180,8 @@ INSERT dbo.StgAgenda(lote_id,bloque_ref,fecha_hora,codigo_campana,codigo_audio,p
 INSERT dbo.StgAgenda(lote_id,bloque_ref,fecha_hora,codigo_campana,codigo_audio,prioridad,estado,emision_real) VALUES (1,N'ERR04',N'2026-11-01 07:30:00',N'C04',N'A0152',N'-2',N'EMITIDA',N'2026-11-01 07:30:47');
 INSERT dbo.StgAgenda(lote_id,bloque_ref,fecha_hora,codigo_campana,codigo_audio,prioridad,estado,emision_real) VALUES (1,N'ERR05',N'2026-11-01 08:15:00',N'C04',N'A0152',N'1',N'DUDOSO',N'2026-11-01 08:15:41');
 INSERT dbo.StgAgenda(lote_id,bloque_ref,fecha_hora,codigo_campana,codigo_audio,prioridad,estado,emision_real) VALUES (1,N'ERR06',N'2026-11-01 08:15:00',N'C05',N'A0153',N'2',N'EMITIDA',N'no-fecha');
-COMMIT TRAN;
+COMMIT;
 GO
-EXEC dbo.usp_IngestarCatalogo @LoteId = 1;
-EXEC dbo.usp_IngestarAgenda @LoteId = 1;
-GO
-SELECT fuente,motivo,COUNT(*) AS total FROM dbo.Rechazo WHERE lote_id = 1 GROUP BY fuente,motivo ORDER BY fuente,motivo;
+EXEC dbo.usp_IngestarCatalogo @LoteId=1;
+EXEC dbo.usp_IngestarAgenda @LoteId=1;
 GO

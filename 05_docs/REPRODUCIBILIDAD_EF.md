@@ -33,3 +33,15 @@ Estado: reconstrucciones publicadas y revisión estática parcial realizada; eje
 - [Cursor frente a conjuntos](../01_automatizacion/comparacion_cursor_conjunto_20261130.csv): diez repeticiones por alternativa, 967 filas del lote 1, equivalencia OK en las 20 mediciones. Medianas 62002.5 y 4002 microsegundos respectivamente. Se evaluó conversión y normalización aisladas en tablas temporales, no el ETL completo.
 - Entorno confirmado: instancia predeterminada localhost, Python 3.11.9, PyODBC 5.5.0, ODBC 18, Spark 3.5.3 y Java 17. La instancia SQLEXPRESS no contiene las bases del proyecto. Las bases LAB, DW y RESTORE aparecen ONLINE; esto no sustituye una nueva prueba de restauración.
 - La instalación limpia integral sigue pendiente. No reinstalar el entorno de demostración.
+
+## Reproducción desde copia limpia de main — 30/11/2026
+
+Pruebas realizadas por el estudiante sobre el commit 022b9b0, en una segunda carpeta del mismo equipo Windows, sin reinstalar las bases de datos:
+
+- Clonación exitosa; `git fsck --full` comprobó 372 objetos, sin errores visibles. Árbol de trabajo limpio antes de compilar.
+- `py -3.11 -m pip check`: sin conflictos detectados en el entorno Python global utilizado en esa comprobación.
+- `py -3.11 04_bigdata/05_cargar_mongodb_lab.py`: 180 audios, 12 campañas, 12 clientes, 960 emisiones, un registro de auditoría preparado; no escribió en MongoDB.
+- Compilación Release exitosa del proyecto AutoRadio.App con SDK .NET 10.0.402, destino net8.0-windows win-x64, 170 s. No acredita arranque ni reproducción de audio desde la nueva copia.
+- `EJECUTAR_ETL_EF.bat`: tras crear .venv_spark con Python 3.11 e instalar pandas 2.2.3, ejecutó el ETL local en carpeta temporal. Audios 186/180/6, agenda 967/960/7 (entrada/aceptados/rechazados), 480 bloques, 12 campañas, 768 emitidos, 192 omitidos, cumplimiento 80 %, atraso medio 36.98 s, 13 causas de rechazo con un registro cada una; duración 0.2494 s. Resultados reportados por consola, no equivalen a ejecutar el ETL SQL ni a una restauración BSON.
+
+Pendiente: instalación de motores y bases nuevas en entorno aislado, carga MongoDB real independiente, prueba de audio y ejecución de la aplicación reconstruida. No se declara reproducibilidad integral.

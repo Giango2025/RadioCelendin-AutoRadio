@@ -1,6 +1,6 @@
 # Radio Celendín AutoRadio 2.1 — EF
 
-Proyecto académico de Base de Datos Avanzadas y Big Data (CIIN1021P), UPN 2026-2. Rama de entrega: `ef-final`.
+Proyecto académico de Base de Datos Avanzadas y Big Data (CIIN1021P), UPN 2026-2. Rama principal de entrega: `main`. La rama `ef-final` conserva el historial de preparación integrado mediante PR #1.
 
 Prototipo de automatización radial con SQL Server, C# Windows Forms, Power BI, MongoDB y Apache Spark. Los datos de clientes, campañas y programación son sintéticos; no representan operaciones comerciales reales ni una instalación en producción.
 
@@ -24,7 +24,7 @@ Prototipo de automatización radial con SQL Server, C# Windows Forms, Power BI, 
 - DW: 960 emisiones programadas, 768 emitidas, 192 omitidas, 80 % de cumplimiento y 36.98 s de atraso promedio.
 - Dashboard: nueve indicadores, filtros y análisis temporal.
 - AutoRadio 2.1: reproducción automática y programación publicitaria probadas en Windows.
-- Spark: DataFrame, Spark SQL y RDD; benchmark exploratorio con SQL Server.
+- Spark: DataFrame, Spark SQL y RDD; benchmark equivalente con SQL Server, además de la prueba exploratoria histórica.
 
 ## Ejecución y requisitos
 
@@ -67,3 +67,6 @@ Ejecutar `python 04_bigdata/06_benchmark_equivalente.py --server localhost` (aju
 - [Cursor frente a conjuntos](01_automatizacion/comparacion_cursor_conjunto_20261130.csv): diez repeticiones por alternativa, 967 filas del lote 1, equivalencia OK en las 20 mediciones. Medianas 62002.5 y 4002 microsegundos respectivamente. Se evaluó conversión y normalización aisladas en tablas temporales, no el ETL completo.
 - Entorno confirmado: instancia predeterminada localhost, Python 3.11.9, PyODBC 5.5.0, ODBC 18, Spark 3.5.3 y Java 17. La instancia SQLEXPRESS no contiene las bases del proyecto. Las bases LAB, DW y RESTORE aparecen ONLINE; esto no sustituye una nueva prueba de restauración.
 - La instalación limpia integral sigue pendiente. No reinstalar el entorno de demostración.
+
+
+Validación adicional del DW (30/11/2026, instalación existente): consulta de solo lectura a dbo.FactEmision confirmó 960 filas, SUM(Emitidos)=768 y 192 omisiones calculadas por diferencia. No acredita instalación limpia ni revalida todos los KPI.

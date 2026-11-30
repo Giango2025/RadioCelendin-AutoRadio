@@ -1,62 +1,50 @@
-\# Control de aceptación - AutoRadio EF
+# Control de aceptación - AutoRadio EF
 
+## Resultados verificados
 
+- Catálogo: 186 registros, 180 aceptados y 6 rechazados.
 
-\## Resultados verificados
+- Agenda publicitaria: 967 registros, 960 aceptados y 7 rechazados.
 
+- 480 bloques publicitarios y 12 campañas sintéticas.
 
+- 768 emisiones y 192 omisiones.
 
-\- Catálogo: 186 registros, 180 aceptados y 6 rechazados.
+- Cumplimiento publicitario: 80 %.
 
-\- Agenda publicitaria: 967 registros, 960 aceptados y 7 rechazados.
+- Retraso promedio: 36.98 segundos.
 
-\- 480 bloques publicitarios y 12 campañas sintéticas.
+- Automatización SQL Server y pruebas funcionales ejecutadas.
 
-\- 768 emisiones y 192 omisiones.
+- Roles, permisos, respaldo, restauración e índices evaluados.
 
-\- Cumplimiento publicitario: 80 %.
+- Data Warehouse con una tabla de hechos y cuatro dimensiones.
 
-\- Retraso promedio: 36.98 segundos.
+- ETL con bitácora y registro de rechazos.
 
-\- Automatización SQL Server y pruebas funcionales ejecutadas.
+- Dashboard Power BI con nueve indicadores.
 
-\- Roles, permisos, respaldo, restauración e índices evaluados.
+- Operaciones OLAP mediante filtros y niveles temporales.
 
-\- Data Warehouse con una tabla de hechos y cuatro dimensiones.
+- MongoDB y procesamiento analítico con Apache Spark.
 
-\- ETL con bitácora y registro de rechazos.
+- Benchmark SQL Server y Spark ejecutado.
 
-\- Dashboard Power BI con nueve indicadores.
+- AutoRadio 2.1 con reproducción automática, listas musicales, controles multimedia y programación publicitaria.
 
-\- Operaciones OLAP mediante filtros y niveles temporales.
-
-\- MongoDB y procesamiento analítico con Apache Spark.
-
-\- Benchmark SQL Server y Spark ejecutado.
-
-\- AutoRadio 2.1 con reproducción automática, listas musicales, controles multimedia y programación publicitaria.
-
-
-
-\## Protección de datos
-
-
+## Protección de datos
 
 Los datasets utilizados son sintéticos. Los resultados corresponden a pruebas de laboratorio y no representan estadísticas comerciales reales de Radio Celendín.
 
+## Limitaciones
 
+- La comparación de rendimiento es exploratoria.
 
-\## Limitaciones
+- La reconstrucción integral del DW definitivo requiere completar su script de instalación.
 
+- Los scripts preliminares se conservan únicamente como referencia histórica.
 
+- La configuración de confianza del certificado SQL corresponde al entorno local de laboratorio.
 
-\- La comparación de rendimiento es exploratoria.
-
-\- La reconstrucción integral del DW definitivo requiere completar su script de instalación.
-
-\- Los scripts preliminares se conservan únicamente como referencia histórica.
-
-\- La configuración de confianza del certificado SQL corresponde al entorno local de laboratorio.
-
-\- La publicación remota y la documentación académica deben verificarse antes de la entrega definitiva.
+- La rama ef-final fue publicada y su estructura remota verificada. La documentación académica definitiva sigue pendiente.
 

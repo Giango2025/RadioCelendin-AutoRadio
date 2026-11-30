@@ -1,9 +1,9 @@
-/* Radio Celendín AutoRadio - modelo OLTP. SQL Server 2019+; solo para demostración académica. */
+﻿/* Radio Celendín AutoRadio - modelo OLTP. SQL Server 2019+; solo para demostración académica. */
 USE master;
 GO
-IF DB_ID(N'RadioCelendinAutoRadio') IS NULL CREATE DATABASE RadioCelendinAutoRadio;
+IF DB_ID(N'RadioCelendinAutoRadio_EF_LAB') IS NULL CREATE DATABASE RadioCelendinAutoRadio_EF_LAB;
 GO
-USE RadioCelendinAutoRadio;
+USE RadioCelendinAutoRadio_EF_LAB;
 GO
 IF OBJECT_ID('dbo.Audio','U') IS NULL
 CREATE TABLE dbo.Audio(

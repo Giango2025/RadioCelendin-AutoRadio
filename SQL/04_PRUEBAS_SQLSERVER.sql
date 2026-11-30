@@ -4,7 +4,7 @@
   Datos: 100% SIMULADOS. Ninguna comprobacion puede declararse aprobada antes de ejecutarse.
   Este archivo no borra datos ni elimina la base. Los tests mutan SOLO datos ficticios.
 */
-USE RadioCelendinAutoRadio;
+USE RadioCelendinAutoRadio_EF_LAB;
 GO
 IF OBJECT_ID(N'dbo.EP_ResultadoPrueba',N'U') IS NULL
 BEGIN

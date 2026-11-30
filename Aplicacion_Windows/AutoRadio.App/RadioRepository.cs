@@ -192,10 +192,10 @@ public sealed class RadioRepository
     public void RemoveFromPlaylist(int listId, string code) => Execute(
         "DELETE dbo.ListaDetalle WHERE lista_id=@l AND codigo_audio=@a", P("@l", listId), P("@a", code));
 
-    public AudioTrack? NextEligibleMusic(int? listId, int songRepeat, int artistRepeat)
+    public AudioTrack? NextEligibleMusic(int? listId, int songRepeat, int artistRepeat, string? previousCode = null)
     {
         // El historial se comprueba incluso si hay una lista activa; no se ignoran restricciones.
-        var d = Table(@"SELECT TOP (1) a.codigo,a.titulo,a.artista,a.genero,a.tipo,a.formato,a.duracion_seg,a.ruta
+        var d = Table(@"SELECT a.codigo,a.titulo,a.artista,a.genero,a.tipo,a.formato,a.duracion_seg,a.ruta
           FROM dbo.Audio a WHERE a.tipo='MUSICA'
             AND (@lista IS NULL OR EXISTS(SELECT 1 FROM dbo.ListaDetalle x WHERE x.lista_id=@lista AND x.codigo_audio=a.codigo))
             AND (@song=0 OR NOT EXISTS(SELECT 1 FROM dbo.HistorialMusical h WHERE h.codigo_audio=a.codigo
@@ -203,7 +203,8 @@ public sealed class RadioRepository
             AND (@artist=0 OR NOT EXISTS(SELECT 1 FROM dbo.HistorialMusical h WHERE h.artista=a.artista
                   AND h.inicio>=DATEADD(MINUTE,-@artist,SYSDATETIME())))
           ORDER BY NEWID()", P("@lista", listId), P("@song", songRepeat), P("@artist", artistRepeat));
-        return d.Rows.Count == 0 ? null : ToTrack(d.Rows[0]);
+        var valid=d.Rows.Cast<DataRow>().Select(ToTrack).Where(a=>File.Exists(a.Path)).ToList();
+        return valid.FirstOrDefault(a=>a.Code!=previousCode) ?? valid.FirstOrDefault();
     }
     public void LogMusic(AudioTrack track, bool automatic) => Execute(@"
         INSERT dbo.HistorialMusical(codigo_audio,artista,modo,inicio) VALUES(@c,@a,@m,SYSDATETIME())",

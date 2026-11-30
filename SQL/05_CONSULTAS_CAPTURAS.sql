@@ -3,7 +3,7 @@
  Todas muestran datos de la base que TU ejecutaste, no resultados simulados en pantalla.
  Ejecutar tras el archivo 04. No modifica informacion.
 */
-USE RadioCelendinAutoRadio;
+USE RadioCelendinAutoRadio_EF_LAB;
 GO
 SELECT @@SERVERNAME AS servidor_real, DB_NAME() AS base_actual,
  ORIGINAL_LOGIN() AS sesion_sql, SYSDATETIME() AS fecha_local;
